@@ -1,6 +1,6 @@
 # Hito 3: diseño visual y usabilidad
 
-**Estado:** en implementación; se eligió A como estilo predeterminado y se acordó ofrecer las tres opciones en un selector.
+**Estado:** completado; se eligió A como estilo predeterminado y se ofrecen las tres opciones en un selector.
 **Objetivo:** acordar y aplicar un estilo coherente para el calendario, el resumen anual, la edición diaria y la cuadrícula global, conservando el uso adaptable y la lectura clara de las categorías.
 
 ## Ejemplos de dirección visual
@@ -66,8 +66,8 @@ La aplicación piloto incorpora un campo de observaciones por fecha:
 
 - [x] Elegir A — Corporativo sobrio como estilo predeterminado.
 - [x] Ofrecer un selector entre Corporativo sobrio, Agenda compacta y Alto contraste.
-- [ ] Revisar densidad, tamaño de texto y comportamiento de las categorías en la cuadrícula.
-- [ ] Revisar el resultado en escritorio, ventana estrecha y navegación por teclado.
+- [x] Revisar densidad, tamaño de texto y comportamiento de las categorías en la cuadrícula.
+- [x] Revisar el resultado en escritorio, ventana estrecha y navegación por teclado.
 
 ## Criterios de aceptación
 
