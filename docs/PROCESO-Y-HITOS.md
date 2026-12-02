@@ -115,12 +115,12 @@ No se deben subir cambios directamente a `main`. La plantilla del PR incluye una
 - [x] Validar la importación PDF en el navegador; nunca subir ni persistir el fichero original.
 - [x] Completar los criterios de aceptación descritos en [la especificación del Hito 2](HITO-2-GESTION-HORAS.md).
 
-### H3 — Diseño visual y usabilidad (en implementación)
+### H3 — Diseño visual y usabilidad (completado)
 
 - [x] Añadir observaciones diarias, visibles en la cuadrícula y en el informe mensual.
 - [x] Elegir A — Corporativo sobrio como estilo predeterminado, con selector persistente entre A, B y C según [Hito 3: diseño y usabilidad](HITO-3-DISENO-Y-USABILIDAD.md).
 - [x] Aplicar variantes visuales de paleta y densidad para los tres estilos.
-- [ ] Revisar contraste, navegación por teclado y ventanas estrechas.
+- [x] Revisar contraste, navegación por teclado y ventanas estrechas.
 
 ### H4 — Identidad y permisos
 

@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import {
   ACTIVITY_DEFINITIONS,
   HOLIDAY_DEFINITIONS,
@@ -49,6 +55,30 @@ const MONTHS = [
   "Noviembre",
   "Diciembre",
 ];
+
+function containDialogTab(event: ReactKeyboardEvent<HTMLElement>) {
+  if (event.key !== "Tab") return;
+
+  const dialog = event.currentTarget;
+  const focusableElements = Array.from(
+    dialog.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((element) => element.getClientRects().length > 0);
+  const first = focusableElements[0];
+  const last = focusableElements[focusableElements.length - 1];
+
+  if (!first || !last) {
+    event.preventDefault();
+    dialog.focus();
+  } else if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const STORAGE_KEY = "motxitron-schedule-v2";
 const THEME_STORAGE_KEY = "motxitron-visual-theme-v1";
@@ -343,6 +373,10 @@ function App() {
   } | null>(null);
   const [configurationOpen, setConfigurationOpen] = useState(false);
   const [employeesOpen, setEmployeesOpen] = useState(false);
+  const employeesTriggerRef = useRef<HTMLButtonElement>(null);
+  const employeesDialogRef = useRef<HTMLElement>(null);
+  const dayEditorDialogRef = useRef<HTMLElement>(null);
+  const dayEditorOpenerRef = useRef<HTMLElement | null>(null);
   const [employeeFilters, setEmployeeFilters] = useState<
     Partial<Record<EmployeeFilterKey, string>>
   >({});
@@ -382,6 +416,30 @@ function App() {
   }, [focusDate, focusRequest]);
 
   useEffect(() => {
+    if (!employeesOpen) return;
+    employeesDialogRef.current
+      ?.querySelector<HTMLButtonElement>(".dialog-close")
+      ?.focus();
+    return () => employeesTriggerRef.current?.focus();
+  }, [employeesOpen]);
+
+  useEffect(() => {
+    if (!editingDate) return;
+    const activeElement = document.activeElement;
+    dayEditorOpenerRef.current =
+      activeElement instanceof HTMLElement ? activeElement : null;
+    dayEditorDialogRef.current
+      ?.querySelector<HTMLButtonElement>(".dialog-close")
+      ?.focus();
+    return () => {
+      if (dayEditorOpenerRef.current?.isConnected) {
+        dayEditorOpenerRef.current.focus();
+      }
+      dayEditorOpenerRef.current = null;
+    };
+  }, [editingDate]);
+
+  useEffect(() => {
     if (
       !editingDate &&
       !holidayPreview.length &&
@@ -390,13 +448,20 @@ function App() {
       !employeesOpen
     ) return;
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && editingDate) {
         setEditingDate(null);
+        return;
+      }
+      if (event.key === "Escape" && (holidayPreview.length || pdfSummerPeriod)) {
         setHolidayPreview([]);
         setPdfSummerPeriod(null);
-        setConfigurationOpen(false);
-        setEmployeesOpen(false);
+        return;
       }
+      if (event.key === "Escape" && configurationOpen) {
+        setConfigurationOpen(false);
+        return;
+      }
+      if (event.key === "Escape" && employeesOpen) setEmployeesOpen(false);
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
@@ -962,6 +1027,7 @@ function App() {
             <button
               type="button"
               className="secondary-button"
+              ref={employeesTriggerRef}
               onClick={() => setEmployeesOpen(true)}
             >
               Todos los empleados
@@ -1405,7 +1471,15 @@ function App() {
             if (event.target === event.currentTarget) setEditingDate(null);
           }}
         >
-          <section aria-labelledby="dialog-title" aria-modal="true" className="edit-dialog" role="dialog">
+          <section
+            aria-labelledby="dialog-title"
+            aria-modal="true"
+            className="edit-dialog"
+            onKeyDown={containDialogTab}
+            ref={dayEditorDialogRef}
+            role="dialog"
+            tabIndex={-1}
+          >
             <div className="dialog-heading">
               <div>
                 <p className="eyebrow">EDITAR JORNADA</p>
@@ -2016,9 +2090,13 @@ function App() {
         >
           <section
             aria-labelledby="department-title"
+            aria-describedby="employee-dialog-note"
             aria-modal="true"
             className="edit-dialog department-dialog"
+            onKeyDown={containDialogTab}
+            ref={employeesDialogRef}
             role="dialog"
+            tabIndex={-1}
           >
             <div className="dialog-heading">
               <div>
@@ -2051,7 +2129,7 @@ function App() {
               </label>
               <button aria-label="Cerrar vista" className="dialog-close" onClick={() => setEmployeesOpen(false)} type="button">×</button>
             </div>
-            <p className="dialog-note">
+            <p className="dialog-note" id="employee-dialog-note">
               Vista general en formato de cuadrícula. Solo user1 usa datos guardados en este navegador; el resto son empleados ficticios de demostración, no una plantilla real de personal.
             </p>
             <p className="employee-legend-title">Leyenda de categorías</p>
